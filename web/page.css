@@ -1,0 +1,29 @@
+:root { color-scheme: light dark; --wall: light-dark(#cfe3dd, #17302a); --text: light-dark(#12271f, #e4f0eb); --counter: light-dark(#1f4a3f, #0a1713); --on-counter: #e4f0eb; --paper: #fff; --ink: #12271f; --quiet: #51645d; --font: "Segoe UI Variable Text", "Avenir Next", "Noto Sans", "Noto Sans Khmer", Ubuntu, Cantarell, sans-serif; }
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+@media (min-width: 1000px) { :root { font-size: calc(100% * var(--scale, 1)); } }
+* { box-sizing: border-box; }
+html { background: var(--counter); }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--text); font: .875rem/1.5 var(--font); }
+header { background: var(--wall); padding: 2.5rem 1.25rem 0; }
+header > * { max-width: 58rem; margin-inline: auto; }
+h1 { margin-block: 0 .25rem; font-size: 2.25rem; line-height: 1.1; letter-spacing: -.02em; }
+header p { margin-block: 0 .5rem; }
+header a { display: block; }
+a { color: inherit; text-underline-offset: .2em; }
+.counter { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1.5rem 1.75rem; padding: 2.5rem 1.25rem 0; background: linear-gradient(var(--wall) calc(100% - 2.5rem), var(--counter) 0); }
+.stand { width: 12.5rem; }
+.paper { display: flex; flex-direction: column; gap: .5rem; padding: .875rem; background: var(--paper); color: var(--ink); text-align: center; }
+.stand::after { content: ""; display: block; height: 1.25rem; background: #9fb3ab; clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
+.paper h2 { margin: 0; font-size: 1.125rem; line-height: 1.2; }
+.paper p { margin: 0; color: var(--quiet); font-size: .75rem; overflow-wrap: anywhere; }
+.paper img { display: block; width: 100%; image-rendering: pixelated; }
+.own img { image-rendering: auto; }
+code { font: .6875rem/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+button, .button { display: block; width: 100%; font: inherit; font-weight: 600; padding: .4375rem .5rem; border: 1px solid var(--ink); border-radius: 3px; background: var(--ink); color: #fff; cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: #fff; color: var(--ink); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.paper :focus-visible { outline-color: #1d6fd1; }
+footer { flex: 1; background: var(--counter); color: var(--on-counter); padding: 1.5rem 1.25rem 2.5rem; text-align: center; }
+footer p { margin: 0; }
+@media (max-width: 560px) { .stand { width: min(100%, 17rem); } }
