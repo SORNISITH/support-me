@@ -3,8 +3,8 @@
   "Title": "Support",
   "Text": "Thanks for supporting my free Go modules.",
   "Banks": [
-    {"Name": "ABA", "Picture": "khqr-aba.png", "Text": "KHQR, USD or riel, any bank app in Cambodia"},
-    {"Name": "ACLEDA", "Picture": "khqr-acleda.png", "Text": "KHQR, USD, any bank app in Cambodia"}
+    {"Name": "ABA", "Picture": "aba.jpg", "Text": "USD or riel, any bank app in Cambodia"},
+    {"Name": "ACLEDA", "Picture": "AC.jpg", "Text": "USD, any bank app in Cambodia"}
   ],
   "PayPal": "",
   "GooglePay": "",

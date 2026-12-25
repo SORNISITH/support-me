@@ -14,18 +14,20 @@
   <p>{{.Text}}</p>
   <div class="cards">{{range .Cards}}
   <section class="panel">
-    <h2>{{.Title}} <span>{{$.Name}}</span></h2>{{range .Stands}}
+    <h2>{{.Title}}</h2>
+    <div class="ways{{if (index .Stands 0).Own}} banks{{end}}">{{range .Stands}}{{if .Own}}
+    <figure id="{{.ID}}"><img src="{{.Picture}}" alt="QR code: {{.Title}}"><figcaption><b>{{.Title}}</b> {{.Text}}</figcaption></figure>{{else}}
     <div class="way" id="{{.ID}}">
-      <img src="{{.Picture}}" alt="QR code: {{.Title}}"{{if .Own}} class="own"{{end}}>
+      <img src="{{.Picture}}" alt="QR code: {{.Title}}">
       <div>
         <h3>{{.Title}}</h3>
         <p>{{.Text}}</p>
         {{if .Copy}}<code>{{.Copy}}</code>
         <button type="button" data-copy="{{.Copy}}">Copy address</button>
-        {{else if .Link}}<a class="btn" href="{{.Link}}" rel="noopener">{{.Action}}</a>
-        {{else}}<a class="btn" href="{{.Picture}}" download="{{.ID}}">{{.Action}}</a>{{end}}
+        {{else}}<a class="btn" href="{{.Link}}" rel="noopener">{{.Action}}</a>{{end}}
       </div>
-    </div>{{end}}
+    </div>{{end}}{{end}}
+    </div>
   </section>{{else}}
   <section class="panel"><p class="none">Not open yet.</p></section>{{end}}
   </div>{{if .Supporters}}

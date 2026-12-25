@@ -38,7 +38,7 @@ go run ./cmd/build -config support.json -out public # writes public/index.html
 | `Crypto` | `string` | none; `0x...` Ethereum address, also gets USDT and USDC |
 | `Solana` | `string` | none; Solana address, also gets USDT and USDC |
 | `Networks` | `[]string` | `["Ethereum"]`, networks you use with this address |
-| `Name` | `string` | none; shown on every card, use the name in your bank app |
+| `Name` | `string` | none; title of the browser tab |
 | `Title` | `string` | `"Support"` |
 | `Text` | `string` | `"Thanks for your support."` |
 | `Supporters` | `[]Supporter` | none = no list; `Name`, `Date`, `Way`, `Amount`, `Ref`, `Link` |
@@ -88,5 +88,5 @@ Cards: `Local bank` (`KHQR`, `Banks`), `Online` (`PayPal`, `GooglePay`), `Crypto
 - Use a KHQR without an amount, a KHQR with an amount can end.
 - USDT and USDC have no own address: they use the Ethereum or Solana address. MetaMask shows them after the first payment, or with "Import tokens".
 - Bitcoin: only `bc1` addresses. `Crypto`: only `0x` addresses. Money sent on another network can be lost.
-- Cut a bank picture to the QR code: small codes are hard to scan, and the picture can show your account numbers.
+- Bank pictures are shown whole: a picture with account numbers shows them to everyone.
 - **Never write a secret phrase or a private key anywhere in this repo.**

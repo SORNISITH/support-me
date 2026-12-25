@@ -39,7 +39,7 @@ func TestPage(t *testing.T) {
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest("GET", "/v1/support-me", nil))
 	page := w.Body.String()
-	for _, want := range []string{"&lt;b&gt;Ann", `href="https://paypal.me/annshop"`, `href="https://pay.example.com/a?b=1&amp;c=2"`, `data-copy="` + address + `"`, "Only on Ethereum, Polygon", `download="khqr"`, "&lt;i&gt;Bo", `<a href="https://example.com/tx/1" rel="noopener">TX-1</a>`, "Anonymous"} {
+	for _, want := range []string{"&lt;b&gt;Ann", `href="https://paypal.me/annshop"`, `href="https://pay.example.com/a?b=1&amp;c=2"`, `data-copy="` + address + `"`, "Only on Ethereum, Polygon", "&lt;i&gt;Bo", `<a href="https://example.com/tx/1" rel="noopener">TX-1</a>`, "Anonymous"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("%s is missing", want)
 		}
@@ -69,7 +69,7 @@ func TestCoinsAndBanks(t *testing.T) {
 			t.Errorf("%s is missing", want)
 		}
 	}
-	if strings.Count(string(page), "<h2>") != 2 || !strings.Contains(string(page), "<h2>Local bank ") || !strings.Contains(string(page), "<h2>Crypto ") {
+	if strings.Count(string(page), "<h2>") != 2 || !strings.Contains(string(page), "<h2>Local bank</h2>") || !strings.Contains(string(page), "<h2>Crypto</h2>") {
 		t.Error("want one card for banks and one for crypto")
 	}
 	if !bitcoinAddress("bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr") { // example of BIP-86

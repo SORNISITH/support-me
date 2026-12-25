@@ -49,7 +49,7 @@ type Config struct {
 	Router gin.IRouter `json:"-"` // not needed for Render
 	// Prefix: "/support-me" (default)
 	Prefix string
-	// Name: "Ann" -> on every card, the name in your bank app
+	// Name: "Ann" -> title of the browser tab
 	Name string
 	// Title: "Support" (default)
 	Title string
@@ -109,7 +109,7 @@ type stand struct {
 	Picture         template.URL
 	Link, Action    string
 	Copy            string
-	Own             bool // true: the picture has its own frame
+	Own             bool // true: a picture from the bank app, shown as it is
 }
 
 // card [Private]: ways to pay of one kind.
@@ -221,7 +221,7 @@ func (m *Module) stands() ([]stand, error) {
 		if bank.Text != "" {
 			text = bank.Text
 		}
-		all = append(all, stand{ID: id, Title: bank.Name, Text: text, Picture: dataURL(kind, source), Action: "Save picture", Own: true})
+		all = append(all, stand{ID: id, Title: bank.Name, Text: text, Picture: dataURL(kind, source), Own: true})
 	}
 	if c.PayPal != "" {
 		name := strings.TrimSuffix(c.PayPal, "/")

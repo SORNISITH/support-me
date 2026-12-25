@@ -22,7 +22,11 @@ a:hover { text-decoration: underline; }
 .way { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.2rem; align-items: center; padding: .9rem; border-bottom: 1px solid var(--line2); }
 .way:last-child { border-bottom: 0; }
 .way img { display: block; width: 100%; background: #fff; border: 1px solid var(--line2); image-rendering: pixelated; }
-.way img.own { image-rendering: auto; }
+.banks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem; padding: .9rem; align-items: start; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; border: 1px solid var(--line2); }
+figcaption { margin-top: .5rem; color: var(--muted); }
+figcaption b { color: var(--text); }
 .way p { color: var(--muted); }
 code { display: block; margin-top: .4rem; font: inherit; overflow-wrap: anywhere; user-select: all; }
 button, .btn { display: inline-block; margin-top: .7rem; padding: .4rem .9rem; font: bold .92rem/1.5 var(--font); color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 0; cursor: pointer; }
