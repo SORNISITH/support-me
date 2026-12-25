@@ -7,8 +7,9 @@ html { font-size: 14px; background: var(--bg); }
 body { margin: 0; color: var(--text); font: 1rem/1.45 var(--font); }
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 1.2rem; background: var(--panel); border-bottom: 1px solid var(--line); }
 main { padding: 1.2rem; }
-.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-bottom: 1.2rem; }
-.cards .panel { margin: 0; }
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; margin-bottom: 1.2rem; }
+.cards .panel { display: grid; grid-template-rows: auto 1fr; margin: 0; }
+.ways { display: grid; }
 @media (min-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cards .panel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 p { margin: 0; }
 main > p { margin-bottom: 1.2rem; }
@@ -22,9 +23,9 @@ a:hover { text-decoration: underline; }
 .way { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.2rem; align-items: center; padding: .9rem; border-bottom: 1px solid var(--line2); }
 .way:last-child { border-bottom: 0; }
 .way img { display: block; width: 100%; background: #fff; border: 1px solid var(--line2); image-rendering: pixelated; }
-.banks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem; padding: .9rem; align-items: start; }
+.banks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem; padding: .9rem; align-content: center; }
 figure { margin: 0; }
-figure img { display: block; width: 100%; border: 1px solid var(--line2); }
+figure img { display: block; width: 100%; aspect-ratio: 17 / 25; object-fit: contain; background: #fff; border: 1px solid var(--line2); }
 figcaption { margin-top: .5rem; color: var(--muted); }
 figcaption b { color: var(--text); }
 .way p { color: var(--muted); }
