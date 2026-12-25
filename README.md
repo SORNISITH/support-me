@@ -67,6 +67,15 @@ List of supporters, in `support.json`:
 
 Cards: `Local bank` (`KHQR`, `Banks`), `Online` (`PayPal`, `GooglePay`), `Crypto`. Side by side on a computer, below each other on a phone; an empty card is not shown.
 
+## Theme
+
+Colors, font, gap, corners, borders and shadows come from [theme-ui](https://github.com/SORNISITH/theme-ui). Without it: the default look, light or dark.
+
+```go
+themeui.New(themeui.Config{Router: router, Theme: themeui.Nord}).Init() // all UI modules
+supportme.Config{CSS: themeui.Dracula.CSS()}   // only this one
+```
+
 ## API
 
 - `supportme.New(config Config) *Module`
