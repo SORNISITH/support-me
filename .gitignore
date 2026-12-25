@@ -1,3 +1,9 @@
 .env
 *.db
 /public/
+# full pictures, the page uses khqr-*.png and support.json
+/AC.jpg
+/aba.jpg
+/btc.png
+/eth.png
+/sol.png

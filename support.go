@@ -4,7 +4,7 @@
 //	page, err := supportme.New(supportme.Config{PayPal: "yourname"}).Render()
 //
 // Routes: GET /support-me
-// Custom: Config{Title: "Buy me a coffee", Networks: []string{"Ethereum", "Polygon"}, CSS: ":root{--counter:#234}"}
+// Custom: Config{Text: "Thanks for your support.", Networks: []string{"Ethereum", "Polygon"}, Supporters: list}
 package supportme
 
 import (
@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"math/big"
 	"net/http"
 	"net/url"
 	"os"
@@ -47,30 +48,55 @@ type Config struct {
 	Router gin.IRouter `json:"-"` // not needed for Render
 	// Prefix: "/support-me" (default)
 	Prefix string
-	// Name: "Nisith" -> "Thank you, Nisith"
+	// Name: "Ann" -> "Pay to Ann"
 	Name string
-	// Title: "Support me" (default)
+	// Title: "Support" (default)
 	Title string
-	// Text: "I make free Go modules."
+	// Text: "Thanks for your support." (default)
 	Text string
 	// KHQR: "khqr.png" -> picture saved from the ABA app, png or jpg
 	KHQR string
+	// Banks: []Bank{{Name: "ABA", Picture: "khqr-aba.png"}} -> more than one KHQR
+	Banks []Bank
 	// PayPal: "yourname" -> https://paypal.me/yourname
 	PayPal string
 	// GooglePay: "https://..." -> payment link that takes Google Pay
 	GooglePay string
-	// Crypto: "0x..." -> address copied from MetaMask
+	// Bitcoin: "bc1..." -> address copied from MetaMask
+	Bitcoin string
+	// Solana: "8zfy..." -> address copied from MetaMask, also gets USDT and USDC
+	Solana string
+	// Crypto: "0x..." -> Ethereum address copied from MetaMask, also gets USDT and USDC
 	Crypto string
 	// Networks: []string{"Ethereum"} (default) -> networks you use with this address
 	Networks []string
 	// HomeURL: "https://github.com/SORNISITH" -> back link
 	HomeURL string
-	// Theme: "auto" (default) | "light" | "dark"
+	// Theme: "light" (default) | "dark" | "auto"
 	Theme string
 	// Scale: 1.5 (default) -> size of everything, 0.5 to 3; small screens keep 1
 	Scale float64
-	// CSS: ":root{--counter:#234}" -> added to the page
+	// CSS: ":root{--blue:#a33}" -> added to the page
 	CSS string
+	// Supporters: []Supporter{{Name: "Ann", Amount: "$5.00"}} -> list below the ways to pay, in your order
+	Supporters []Supporter
+}
+
+// Bank [Public]: one KHQR.
+type Bank struct {
+	Name    string // "ABA"
+	Picture string // "khqr-aba.png", png or jpg
+	Text    string // "Any bank app in Cambodia" (default)
+}
+
+// Supporter [Public]: one payment in the public list; an empty field shows "—".
+type Supporter struct {
+	Name   string // "Ann", "" -> "Anonymous"
+	Date   string // "2026-12-25"
+	Way    string // "KHQR"
+	Amount string // "$5.00"
+	Ref    string // "TX-1042", number of the transaction
+	Link   string // "https://etherscan.io/tx/0x..."
 }
 
 // Module [Public]: page with ways to send money.
@@ -87,7 +113,7 @@ type stand struct {
 
 // New [Public]: creates the module.
 func New(config Config) *Module {
-	for field, value := range map[*string]string{&config.Prefix: "/support-me", &config.Title: "Support me", &config.Theme: "auto"} {
+	for field, value := range map[*string]string{&config.Prefix: "/support-me", &config.Title: "Support", &config.Text: "Thanks for your support.", &config.Theme: "light"} {
 		if *field == "" {
 			*field = value
 		}
@@ -106,8 +132,8 @@ func (m *Module) Init() error {
 	if m.config.Router == nil {
 		return errors.New("support-me: Router is required")
 	}
-	if c := m.config; c.KHQR+c.PayPal+c.GooglePay+c.Crypto == "" {
-		return errors.New("support-me: set KHQR, PayPal, GooglePay or Crypto")
+	if c := m.config; len(c.Banks) == 0 && c.KHQR+c.PayPal+c.GooglePay+c.Bitcoin+c.Crypto+c.Solana == "" {
+		return errors.New("support-me: set KHQR, Banks, PayPal, GooglePay, Bitcoin, Crypto or Solana")
 	}
 	page, err := m.Render()
 	if err != nil {
@@ -117,7 +143,7 @@ func (m *Module) Init() error {
 	return nil
 }
 
-// Render [Public]: returns the page as one HTML file; without a way to pay it says "coming soon".
+// Render [Public]: returns the page as one HTML file; without a way to pay it says "Not open yet.".
 func (m *Module) Render() ([]byte, error) {
 	c := m.config
 	if c.Theme != "auto" && c.Theme != "light" && c.Theme != "dark" {
@@ -128,6 +154,11 @@ func (m *Module) Render() ([]byte, error) {
 	}
 	if c.HomeURL != "" && !webLink(c.HomeURL) {
 		return nil, errors.New("support-me: HomeURL must start with https://")
+	}
+	for _, s := range c.Supporters {
+		if s.Link != "" && !webLink(s.Link) {
+			return nil, fmt.Errorf("support-me: the Link of supporter %q must start with https://", s.Name)
+		}
 	}
 	stands, err := m.stands()
 	if err != nil {
@@ -147,8 +178,12 @@ func (m *Module) Render() ([]byte, error) {
 func (m *Module) stands() ([]stand, error) {
 	c := m.config
 	var all []stand
+	banks := c.Banks
 	if c.KHQR != "" {
-		source, err := os.ReadFile(c.KHQR)
+		banks = append([]Bank{{Name: "KHQR", Picture: c.KHQR}}, banks...)
+	}
+	for i, bank := range banks {
+		source, err := os.ReadFile(bank.Picture)
 		if err != nil {
 			return nil, fmt.Errorf("support-me: KHQR: %w", err)
 		}
@@ -156,7 +191,15 @@ func (m *Module) stands() ([]stand, error) {
 		if kind != "image/png" && kind != "image/jpeg" || len(source) > 2<<20 {
 			return nil, errors.New("support-me: KHQR must be a png or jpg picture up to 2 MB")
 		}
-		all = append(all, stand{ID: "khqr", Title: "KHQR", Text: "Any bank app in Cambodia", Picture: dataURL(kind, source), Action: "Save picture", Own: true})
+		id := "khqr"
+		if i > 0 {
+			id = fmt.Sprintf("khqr-%d", i+1)
+		}
+		text := "Any bank app in Cambodia"
+		if bank.Text != "" {
+			text = bank.Text
+		}
+		all = append(all, stand{ID: id, Title: bank.Name, Text: text, Picture: dataURL(kind, source), Action: "Save picture", Own: true})
 	}
 	if c.PayPal != "" {
 		name := strings.TrimSuffix(c.PayPal, "/")
@@ -174,11 +217,27 @@ func (m *Module) stands() ([]stand, error) {
 		}
 		all = append(all, stand{ID: "google-pay", Title: "Google Pay", Text: "Pay on a safe payment page", Link: c.GooglePay, Action: "Pay with Google Pay"})
 	}
+	if c.Bitcoin != "" {
+		if !bitcoinAddress(c.Bitcoin) {
+			return nil, errors.New("support-me: Bitcoin must be an address that starts with bc1, copy it again")
+		}
+		all = append(all, stand{ID: "bitcoin", Title: "Bitcoin", Text: "BTC, only on Bitcoin", Copy: c.Bitcoin})
+	}
 	if c.Crypto != "" {
 		if !cryptoAddress.MatchString(c.Crypto) || c.Crypto != checksum(c.Crypto) {
 			return nil, errors.New("support-me: Crypto has a typing mistake, copy the address from MetaMask again")
 		}
-		all = append(all, stand{ID: "crypto", Title: "Crypto", Text: "Only on " + strings.Join(c.Networks, ", "), Copy: c.Crypto})
+		way := stand{ID: "crypto", Title: "Crypto", Text: "Only on " + strings.Join(c.Networks, ", "), Copy: c.Crypto}
+		if way.Text == "Only on Ethereum" {
+			way.Title, way.Text = "Ethereum", "ETH, USDT or USDC, only on Ethereum (ERC-20)"
+		}
+		all = append(all, way)
+	}
+	if c.Solana != "" {
+		if !solanaAddress(c.Solana) {
+			return nil, errors.New("support-me: Solana has a typing mistake, copy the address again")
+		}
+		all = append(all, stand{ID: "solana", Title: "Solana", Text: "SOL, USDT or USDC, only on Solana", Copy: c.Solana})
 	}
 	for i := range all {
 		if text := all[i].Link + all[i].Copy; text != "" {
@@ -201,6 +260,58 @@ func webLink(text string) bool {
 // dataURL [Private]: puts a picture inside the page.
 func dataURL(kind string, source []byte) template.URL {
 	return template.URL("data:" + kind + ";base64," + base64.StdEncoding.EncodeToString(source))
+}
+
+// bitcoinAddress [Private]: checks the letters and the checksum of a bc1 address (BIP-173, BIP-350).
+func bitcoinAddress(address string) bool {
+	const letters = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+	data, ok := strings.CutPrefix(address, "bc1")
+	if !ok || len(data) != 39 && len(data) != 59 {
+		return false
+	}
+	sum := uint32(1)
+	add := func(value int) {
+		top := sum >> 25
+		sum = sum&0x1ffffff<<5 ^ uint32(value)
+		for i, part := range []uint32{0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3} {
+			if top>>i&1 == 1 {
+				sum ^= part
+			}
+		}
+	}
+	for _, value := range []int{3, 3, 0, 2, 3} { // "bc"
+		add(value)
+	}
+	for _, letter := range data {
+		value := strings.IndexRune(letters, letter)
+		if value < 0 {
+			return false
+		}
+		add(value)
+	}
+	if data[0] == 'q' {
+		return sum == 1
+	}
+	return data[0] == 'p' && sum == 0x2bc830a3
+}
+
+// solanaAddress [Private]: reports whether a text is 32 bytes in base58.
+// shortcut: Solana has no checksum, so a wrong letter is not always found, scan the QR code after a change.
+func solanaAddress(address string) bool {
+	const letters = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+	if len(address) < 32 || len(address) > 44 {
+		return false
+	}
+	number := new(big.Int)
+	for _, letter := range address {
+		value := strings.IndexRune(letters, letter)
+		if value < 0 {
+			return false
+		}
+		number.Add(number.Mul(number, big.NewInt(58)), big.NewInt(int64(value)))
+	}
+	zeros := len(address) - len(strings.TrimLeft(address, "1"))
+	return zeros+(number.BitLen()+7)/8 == 32
 }
 
 // checksum [Private]: writes an address with the big letters of EIP-55, they show typing mistakes.

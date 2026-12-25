@@ -1,11 +1,17 @@
 {
-  "Name": "Nisith",
-  "Title": "Support me",
-  "Text": "I make small free Go modules. If they help you, you can help me too.",
-  "KHQR": "",
+  "Name": "Sor Nisith",
+  "Title": "Support",
+  "Text": "Thanks for supporting my free Go modules.",
+  "Banks": [
+    {"Name": "ABA", "Picture": "khqr-aba.png", "Text": "KHQR, USD or riel, any bank app in Cambodia"},
+    {"Name": "ACLEDA", "Picture": "khqr-acleda.png", "Text": "KHQR, USD, any bank app in Cambodia"}
+  ],
   "PayPal": "",
   "GooglePay": "",
-  "Crypto": "",
+  "Bitcoin": "bc1q8ft3jevs6f0s0n6jq4qpff2p4vpmg67hvklfk9",
+  "Crypto": "0x76bD7aEf2b42E53a7AEB5d55150d4ff061E45189",
   "Networks": ["Ethereum"],
-  "HomeURL": "https://github.com/SORNISITH"
+  "Solana": "GujP6Mby6fVXSgNRfg4tH5Eu5SPmdga1kGbWXSVQdbiF",
+  "HomeURL": "https://github.com/SORNISITH",
+  "Supporters": []
 }

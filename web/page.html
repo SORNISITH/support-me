@@ -4,33 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Title}}{{if .Name}} - {{.Name}}{{end}}</title>
-{{if .Text}}<meta name="description" content="{{.Text}}">{{end}}
+<meta name="description" content="{{.Text}}">
 <style>{{.Base}}</style>
 {{if .CSS}}<style>{{.CSS}}</style>{{end}}
 </head>
 <body>
-<header>
-  <h1>{{.Title}}</h1>
-  {{if .Text}}<p>{{.Text}}</p>{{end}}
-  {{if .HomeURL}}<a href="{{.HomeURL}}">Back</a>{{end}}
-</header>
-<main class="counter">{{range .Stands}}
-  <section class="stand" id="{{.ID}}">
-    <div class="paper{{if .Own}} own{{end}}">
-      <h2>{{.Title}}</h2>
-      <img src="{{.Picture}}" alt="QR code: {{.Title}}">
-      <p>{{.Text}}</p>
-      {{if .Copy}}<code>{{.Copy}}</code>
-      <button type="button" data-copy="{{.Copy}}">Copy address</button>
-      {{else if .Link}}<a class="button" href="{{.Link}}" rel="noopener">{{.Action}}</a>
-      {{else}}<a class="button" href="{{.Picture}}" download="{{.ID}}">{{.Action}}</a>{{end}}
-    </div>
-  </section>{{else}}
-  <section class="stand"><div class="paper"><h2>Coming soon</h2><p>The ways to support me are not ready yet. Please come back later.</p></div></section>{{end}}
+<header><h1>{{.Title}}</h1>{{if .HomeURL}}<a href="{{.HomeURL}}">Back</a>{{end}}</header>
+<main>
+  <p>{{.Text}}</p>
+  <section class="panel">
+    <h2>Pay to{{if .Name}} {{.Name}}{{end}}</h2>{{range .Stands}}
+    <div class="way" id="{{.ID}}">
+      <img src="{{.Picture}}" alt="QR code: {{.Title}}"{{if .Own}} class="own"{{end}}>
+      <div>
+        <h3>{{.Title}}</h3>
+        <p>{{.Text}}</p>
+        {{if .Copy}}<code>{{.Copy}}</code>
+        <button type="button" data-copy="{{.Copy}}">Copy address</button>
+        {{else if .Link}}<a class="btn" href="{{.Link}}" rel="noopener">{{.Action}}</a>
+        {{else}}<a class="btn" href="{{.Picture}}" download="{{.ID}}">{{.Action}}</a>{{end}}
+      </div>
+    </div>{{else}}
+    <p class="none">Not open yet.</p>{{end}}
+  </section>{{if .Supporters}}
+  <section class="panel" id="supporters">
+    <h2>Supporters <span>{{len .Supporters}}</span></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Date</th><th>Name</th><th>Paid with</th><th>Transaction</th><th class="num">Amount</th></tr></thead>
+      <tbody>{{range .Supporters}}
+        <tr><td>{{or .Date "—"}}</td><td>{{or .Name "Anonymous"}}</td><td>{{or .Way "—"}}</td><td>{{if .Link}}<a href="{{.Link}}" rel="noopener">{{or .Ref "Open"}}</a>{{else}}{{or .Ref "—"}}{{end}}</td><td class="num">{{or .Amount "—"}}</td></tr>{{end}}
+      </tbody>
+    </table></div>
+  </section>{{end}}
 </main>
-<footer>
-  <p>Thank you{{if .Name}}, {{.Name}}{{end}}</p>
-</footer>
 <script>{{.JS}}</script>
 </body>
 </html>

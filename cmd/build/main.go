@@ -36,9 +36,15 @@ func run(config, out string) error {
 	if err := decoder.Decode(&c); err != nil {
 		return fmt.Errorf("%s: %w", config, err)
 	}
-	// The picture is next to the settings file.
-	if c.KHQR != "" && !filepath.IsAbs(c.KHQR) {
-		c.KHQR = filepath.Join(filepath.Dir(config), c.KHQR)
+	// The pictures are next to the settings file.
+	pictures := []*string{&c.KHQR}
+	for i := range c.Banks {
+		pictures = append(pictures, &c.Banks[i].Picture)
+	}
+	for _, picture := range pictures {
+		if *picture != "" && !filepath.IsAbs(*picture) {
+			*picture = filepath.Join(filepath.Dir(config), *picture)
+		}
 	}
 	page, err := supportme.New(c).Render()
 	if err != nil {

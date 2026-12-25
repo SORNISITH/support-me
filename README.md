@@ -1,6 +1,6 @@
 # support-me: Page to receive support
 
-One page with your ways to get money: KHQR, PayPal, Google Pay and crypto. Use it in a Gin app, or as a free page on GitHub. It takes no payment itself and saves nothing.
+One plain page with your ways to get support: KHQR, PayPal, Google Pay and crypto, and a list of your supporters. Use it in a Gin app, or as a free page on GitHub. It takes no payment itself and saves nothing.
 
 ![support-me](screenshot.png)
 
@@ -31,15 +31,19 @@ go run ./cmd/build -config support.json -out public # writes public/index.html
 | `Router` | `gin.IRouter` | needed for `Init`, not for `Render` |
 | `Prefix` | `string` | `"/support-me"` |
 | `KHQR` | `string` | none; file name of the picture saved from the ABA app, png or jpg |
+| `Banks` | `[]Bank` | none; more than one KHQR: `Name`, `Picture`, `Text` |
 | `PayPal` | `string` | none; your `paypal.me` name |
 | `GooglePay` | `string` | none; `https://` payment link that takes Google Pay |
-| `Crypto` | `string` | none; `0x...` address copied from MetaMask |
+| `Bitcoin` | `string` | none; `bc1...` address, only BTC |
+| `Crypto` | `string` | none; `0x...` Ethereum address, also gets USDT and USDC |
+| `Solana` | `string` | none; Solana address, also gets USDT and USDC |
 | `Networks` | `[]string` | `["Ethereum"]`, networks you use with this address |
 | `Name` | `string` | none |
-| `Title` | `string` | `"Support me"` |
-| `Text` | `string` | none |
+| `Title` | `string` | `"Support"` |
+| `Text` | `string` | `"Thanks for your support."` |
+| `Supporters` | `[]Supporter` | none = no list; `Name`, `Date`, `Way`, `Amount`, `Ref`, `Link` |
 | `HomeURL` | `string` | none; `https://` back link |
-| `Theme` | `string` | `"auto"`, `"light"`, `"dark"` |
+| `Theme` | `string` | `"light"`, `"dark"`, `"auto"` |
 | `Scale` | `float64` | `1.5`; `1` = normal size, `0.5` to `3`; screens under 1000px always `1` |
 | `CSS` | `string` | none; added to the page |
 
@@ -47,9 +51,18 @@ go run ./cmd/build -config support.json -out public # writes public/index.html
 
 ```go
 supportme.Config{
-	Title: "Buy me a coffee",
-	CSS:   ":root{--wall:#f6d5b8;--counter:#5a2d1a}",
+	Text: "Thanks for supporting my free Go modules.",
+	CSS:  ":root{--blue:#a33}",
 }
+```
+
+List of supporters, in `support.json`:
+
+```json
+"Supporters": [
+  {"Name": "Ann", "Date": "2026-12-25", "Way": "KHQR", "Amount": "$5.00", "Ref": "TX-1042"},
+  {"Date": "2026-12-20", "Way": "Crypto", "Amount": "0.01 ETH", "Ref": "0x5c50...", "Link": "https://etherscan.io/tx/0x5c50..."}
+]
 ```
 
 ## API
@@ -67,7 +80,11 @@ supportme.Config{
 ## Limits
 
 - Everything on the page is public: your bank name and your crypto address too.
+- Supporters: write a name only when the person agrees, without it the page says "Anonymous".
+- The list is written by hand, the page does not read your bank.
 - Google Pay has no personal address: use a payment link from a payment company.
 - Use a KHQR without an amount, a KHQR with an amount can end.
-- Crypto: only addresses that start with `0x`. Money sent on another network can be lost.
+- USDT and USDC have no own address: they use the Ethereum or Solana address. MetaMask shows them after the first payment, or with "Import tokens".
+- Bitcoin: only `bc1` addresses. `Crypto`: only `0x` addresses. Money sent on another network can be lost.
+- Cut a bank picture to the QR code: small codes are hard to scan, and the picture can show your account numbers.
 - **Never write a secret phrase or a private key anywhere in this repo.**
