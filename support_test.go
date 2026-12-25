@@ -69,6 +69,9 @@ func TestCoinsAndBanks(t *testing.T) {
 			t.Errorf("%s is missing", want)
 		}
 	}
+	if strings.Count(string(page), "<h2>") != 2 || !strings.Contains(string(page), "<h2>Local bank ") || !strings.Contains(string(page), "<h2>Crypto ") {
+		t.Error("want one card for banks and one for crypto")
+	}
 	if !bitcoinAddress("bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr") { // example of BIP-86
 		t.Error("taproot address refused")
 	}

@@ -20,6 +20,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -48,7 +49,7 @@ type Config struct {
 	Router gin.IRouter `json:"-"` // not needed for Render
 	// Prefix: "/support-me" (default)
 	Prefix string
-	// Name: "Ann" -> "Pay to Ann"
+	// Name: "Ann" -> on every card, the name in your bank app
 	Name string
 	// Title: "Support" (default)
 	Title string
@@ -111,6 +112,27 @@ type stand struct {
 	Own             bool // true: the picture has its own frame
 }
 
+// card [Private]: ways to pay of one kind.
+type card struct {
+	Title  string
+	Stands []stand
+}
+
+// cards [Private]: puts local banks, online payments and crypto on their own cards.
+func cards(all []stand) []card {
+	groups := []card{{Title: "Local bank"}, {Title: "Online"}, {Title: "Crypto"}}
+	for _, s := range all {
+		kind := 1
+		if s.Own {
+			kind = 0
+		} else if s.Copy != "" {
+			kind = 2
+		}
+		groups[kind].Stands = append(groups[kind].Stands, s)
+	}
+	return slices.DeleteFunc(groups, func(c card) bool { return len(c.Stands) == 0 })
+}
+
 // New [Public]: creates the module.
 func New(config Config) *Module {
 	for field, value := range map[*string]string{&config.Prefix: "/support-me", &config.Title: "Support", &config.Text: "Thanks for your support.", &config.Theme: "light"} {
@@ -167,10 +189,10 @@ func (m *Module) Render() ([]byte, error) {
 	var page bytes.Buffer
 	err = pageTemplate.Execute(&page, struct {
 		Config
-		Stands    []stand
+		Cards     []card
 		Base, CSS template.CSS
 		JS        template.JS
-	}{c, stands, template.CSS(pageCSS), template.CSS(c.CSS), template.JS(pageJS)})
+	}{c, cards(stands), template.CSS(pageCSS), template.CSS(c.CSS), template.JS(pageJS)})
 	return page.Bytes(), err
 }
 

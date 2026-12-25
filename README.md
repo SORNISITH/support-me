@@ -38,7 +38,7 @@ go run ./cmd/build -config support.json -out public # writes public/index.html
 | `Crypto` | `string` | none; `0x...` Ethereum address, also gets USDT and USDC |
 | `Solana` | `string` | none; Solana address, also gets USDT and USDC |
 | `Networks` | `[]string` | `["Ethereum"]`, networks you use with this address |
-| `Name` | `string` | none |
+| `Name` | `string` | none; shown on every card, use the name in your bank app |
 | `Title` | `string` | `"Support"` |
 | `Text` | `string` | `"Thanks for your support."` |
 | `Supporters` | `[]Supporter` | none = no list; `Name`, `Date`, `Way`, `Amount`, `Ref`, `Link` |
@@ -64,6 +64,8 @@ List of supporters, in `support.json`:
   {"Date": "2026-12-20", "Way": "Crypto", "Amount": "0.01 ETH", "Ref": "0x5c50...", "Link": "https://etherscan.io/tx/0x5c50..."}
 ]
 ```
+
+Cards: `Local bank` (`KHQR`, `Banks`), `Online` (`PayPal`, `GooglePay`), `Crypto`. Side by side on a computer, below each other on a phone; an empty card is not shown.
 
 ## API
 

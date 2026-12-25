@@ -6,11 +6,14 @@ html { font-size: 14px; background: var(--bg); }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--text); font: 1rem/1.45 var(--font); }
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 1.2rem; background: var(--panel); border-bottom: 1px solid var(--line); }
-main { max-width: 58rem; margin: 0 auto; padding: 1.2rem; }
+main { padding: 1.2rem; }
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-bottom: 1.2rem; }
+.cards .panel { margin: 0; }
+@media (min-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cards .panel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 p { margin: 0; }
 main > p { margin-bottom: 1.2rem; }
 h1 { margin: 0; font-size: 1.3rem; }
-h2 { display: flex; justify-content: space-between; margin: 0; padding: .45rem .8rem; background: var(--head); border-bottom: 1px solid var(--line); font-size: 1rem; }
+h2 { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: .45rem .8rem; background: var(--head); border-bottom: 1px solid var(--line); font-size: 1rem; }
 h2 span { color: var(--muted); font-weight: normal; }
 h3 { margin: 0; font-size: 1.1rem; }
 a { color: var(--blue); text-decoration: none; }

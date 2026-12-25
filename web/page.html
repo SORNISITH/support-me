@@ -12,8 +12,9 @@
 <header><h1>{{.Title}}</h1>{{if .HomeURL}}<a href="{{.HomeURL}}">Back</a>{{end}}</header>
 <main>
   <p>{{.Text}}</p>
+  <div class="cards">{{range .Cards}}
   <section class="panel">
-    <h2>Pay to{{if .Name}} {{.Name}}{{end}}</h2>{{range .Stands}}
+    <h2>{{.Title}} <span>{{$.Name}}</span></h2>{{range .Stands}}
     <div class="way" id="{{.ID}}">
       <img src="{{.Picture}}" alt="QR code: {{.Title}}"{{if .Own}} class="own"{{end}}>
       <div>
@@ -24,9 +25,10 @@
         {{else if .Link}}<a class="btn" href="{{.Link}}" rel="noopener">{{.Action}}</a>
         {{else}}<a class="btn" href="{{.Picture}}" download="{{.ID}}">{{.Action}}</a>{{end}}
       </div>
-    </div>{{else}}
-    <p class="none">Not open yet.</p>{{end}}
-  </section>{{if .Supporters}}
+    </div>{{end}}
+  </section>{{else}}
+  <section class="panel"><p class="none">Not open yet.</p></section>{{end}}
+  </div>{{if .Supporters}}
   <section class="panel" id="supporters">
     <h2>Supporters <span>{{len .Supporters}}</span></h2>
     <div class="scroll"><table>
