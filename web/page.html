@@ -9,10 +9,10 @@
 {{if .CSS}}<style>{{.CSS}}</style>{{end}}
 </head>
 <body>
-<header><h1>{{.Title}}</h1>{{if .HomeURL}}<a href="{{.HomeURL}}">Back</a>{{end}}</header>
+<header part="navigation"><h1 part="nav-title">{{.Title}}</h1>{{if .HomeURL}}<a part="nav-back" href="{{.HomeURL}}">Back</a>{{end}}</header>
 <main>
-  <p>{{.Text}}</p>
-  <div class="cards">{{range .Cards}}
+  <p part="about">{{.Text}}</p>
+  <div part="ways" class="cards">{{range .Cards}}
   <section class="panel">
     <h2>{{.Title}}</h2>
     <div class="ways{{if (index .Stands 0).Own}} banks{{end}}">{{range .Stands}}{{if .Own}}
@@ -31,7 +31,7 @@
   </section>{{else}}
   <section class="panel"><p class="none">Not open yet.</p></section>{{end}}
   </div>{{if .Supporters}}
-  <section class="panel" id="supporters">
+  <section part="supporters" class="panel" id="supporters">
     <h2>Supporters <span>{{len .Supporters}}</span></h2>
     <div class="scroll"><table>
       <thead><tr><th>Date</th><th>Name</th><th>Paid with</th><th>Transaction</th><th class="num">Amount</th></tr></thead>
