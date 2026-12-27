@@ -9,6 +9,7 @@ package supportme
 
 import (
 	"bytes"
+	"crypto/sha256"
 	_ "embed"
 	"encoding/base64"
 	"encoding/hex"
@@ -161,7 +162,12 @@ func (m *Module) Init() error {
 	if err != nil {
 		return err
 	}
-	m.config.Router.GET("/"+strings.Trim(m.config.Prefix, "/"), func(c *gin.Context) { c.Data(http.StatusOK, "text/html; charset=utf-8", page) })
+	script := sha256.Sum256([]byte(pageJS))
+	policy := "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'sha256-" + base64.StdEncoding.EncodeToString(script[:]) + "'"
+	m.config.Router.GET("/"+strings.Trim(m.config.Prefix, "/"), func(c *gin.Context) {
+		c.Header("Content-Security-Policy", policy)
+		c.Data(http.StatusOK, "text/html; charset=utf-8", page)
+	})
 	return nil
 }
 
