@@ -1,5 +1,7 @@
 # support-me: Page to receive support
 
+**[Example](https://sornisith.github.io/example/support-me)**
+
 One plain page with your ways to get support: KHQR, PayPal, Google Pay and crypto, and a list of your supporters. Use it in a Gin app, or as a free page on GitHub. It takes no payment itself and saves nothing.
 
 ![support-me](screenshot.png)
